@@ -1,8 +1,5 @@
 ---
 import { actions } from "astro:actions";
-
-const isError = Astro.url.searchParams.get("error") === "true";
-const isSuccess = Astro.url.searchParams.get("success") === "true";
 ---
 
 <form id="hero__form" action={actions.sendMessage} method="POST">
@@ -54,22 +51,14 @@ const isSuccess = Astro.url.searchParams.get("success") === "true";
 
   <input type="text" id="potofhoney" name="potofhoney" />
 
-  {
-    isError && (
-      <p id="error">
-        Whoops, something went wrong! Please try sending another message.
-      </p>
-    )
-  }
+  <p id="error" tabindex="-1">
+    Whoops, something went wrong! Please try sending another message.
+  </p>
 
-  {
-    isSuccess && (
-      <p id="success">
-        Thanks for your message! It should appear in the list below shortly
-        after I've had a chance to review it.
-      </p>
-    )
-  }
+  <p id="success" tabindex="-1">
+    Thanks for your message! It should appear in the list below shortly after
+    I've had a chance to review it.
+  </p>
 
   <button type="submit">Up and away!</button>
 </form>
@@ -95,6 +84,13 @@ const isSuccess = Astro.url.searchParams.get("success") === "true";
     padding: 1em;
     border-radius: var(--input-radius);
     width: fit-content;
+    outline: none; /* Focused by the fragment, but not interactive */
+  }
+
+  /* Only the notice named in the URL's fragment is shown after submitting. */
+  #error:not(:target),
+  #success:not(:target) {
+    display: none;
   }
 
   #error {
