@@ -24,8 +24,8 @@ const sortedMessages = [...(data ?? [])].sort(
 <style>
   #messages {
     background:
-      radial-gradient(#1f1f1f, 2.5px, transparent 3px) 0 0 / 50px 50px,
-      linear-gradient(to bottom, #0a0a0a, transparent 500%);
+      radial-gradient(var(--color-surface), 2.5px, transparent 3px) 0 0 / 50px 50px,
+      linear-gradient(to bottom, var(--color-bg), transparent 500%);
     display: grid;
     gap: 1.5em;
     padding-left: calc(var(--section-padding) / 2);

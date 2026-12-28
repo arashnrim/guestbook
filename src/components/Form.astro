@@ -66,7 +66,7 @@ import { actions } from "astro:actions";
 <style>
   #hero__form {
     margin: 0 -2em;
-    border: 3px solid #1f1f1f;
+    border: 3px solid var(--color-surface);
     padding: 1em;
     border-radius: var(--radius);
   }
@@ -82,7 +82,7 @@ import { actions } from "astro:actions";
   #error,
   #success {
     padding: 1em;
-    border-radius: var(--input-radius);
+    border-radius: var(--radius-sm);
     width: fit-content;
     outline: none; /* Focused by the fragment, but not interactive */
   }
@@ -94,7 +94,7 @@ import { actions } from "astro:actions";
   }
 
   #error {
-    border: 1px solid #ef4444;
+    border: 1px solid var(--color-danger);
     background-color: #ef44440a;
   }
 
@@ -104,8 +104,8 @@ import { actions } from "astro:actions";
   }
 
   fieldset {
-    border: 3px solid #1f1f1f;
-    border-radius: var(--input-radius);
+    border: 3px solid var(--color-surface);
+    border-radius: var(--radius-sm);
     min-width: 0; /* A workaround to a weird overflow issue specifically with fieldsets */
   }
 
@@ -117,10 +117,10 @@ import { actions } from "astro:actions";
   textarea,
   select {
     background-color: transparent;
-    border: 1px solid #1f1f1f;
-    border-radius: var(--input-radius);
+    border: 1px solid var(--color-surface);
+    border-radius: var(--radius-sm);
     padding: 0.5em;
-    color: #ffffff;
+    color: var(--color-text);
     transition: border 0.2s ease-in-out;
     font-size: inherit;
   }
@@ -149,7 +149,7 @@ import { actions } from "astro:actions";
     font-size: unset;
     cursor: pointer;
     padding: 0.25em 0.75em;
-    border: 3px solid #1f1f1f;
+    border: 3px solid var(--color-surface);
     border-radius: 0.3em;
     transition: background-color 0.2s ease-out;
   }
