@@ -2,18 +2,8 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Hero from "@components/Hero.astro";
 import Messages from "@components/Messages.astro";
-import { actions } from "astro:actions";
 
 export const prerender = false;
-
-// The page is cached without its query string, so the outcome goes in the
-// fragment instead. Form.astro reveals the matching notice with :target.
-const result = Astro.getActionResult(actions.sendMessage);
-if (result?.data) {
-  return Astro.redirect(`${Astro.originPathname}#success`);
-} else if (result?.error) {
-  return Astro.redirect(`${Astro.originPathname}#error`);
-}
 ---
 
 <BaseLayout>

@@ -2,7 +2,7 @@
 import { actions } from "astro:actions";
 ---
 
-<form id="hero__form" action={actions.sendMessage} method="POST">
+<form id="hero__form" action={`/send${actions.sendMessage}`} method="POST">
   <div class="form-group">
     <label for="name">What's your name?</label>
     <input

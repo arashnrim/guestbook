@@ -57,6 +57,7 @@ export default defineConfig({
     isr: {
       expiration: 60 * 60,
       bypassToken: VERCEL_BYPASS_TOKEN,
+      exclude: ["/send"],
     },
   }),
 });
