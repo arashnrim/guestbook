@@ -10,7 +10,10 @@ export const server = {
     accept: "form",
     input: z.object({
       name: z.string().min(1).max(100),
-      link: z.url().max(500).optional(),
+      link: z
+        .url({ protocol: /^https?$/ })
+        .max(500)
+        .optional(),
       source: z.string().max(50).optional(),
       message: z.string().min(1).max(5000),
       potofhoney: z

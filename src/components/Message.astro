@@ -6,6 +6,8 @@ interface Props {
 }
 
 const { message } = Astro.props;
+// Links with other schemes, such as javascript:, can run code when clicked.
+const isWebLink = /^https?:\/\//i.test(message.link ?? "");
 ---
 
 <div class="message">
@@ -13,7 +15,7 @@ const { message } = Astro.props;
     <div class="message__person">
       <h2>{message.name}</h2>
       {
-        message.link && (
+        isWebLink && (
           <a href={message.link} target="_blank" rel="noopener noreferrer">
             Visit website
           </a>
