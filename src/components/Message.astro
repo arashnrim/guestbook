@@ -1,4 +1,5 @@
 ---
+import Postage from "@components/Postage.astro";
 import type { Message } from "@db/schema";
 
 interface Props {
@@ -22,19 +23,14 @@ const isWebLink = /^https?:\/\//i.test(message.link ?? "");
         )
       }
     </div>
-    <p class="message__date">
-      {
-        new Date(message.date).toLocaleDateString("en-SG", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-      }
-    </p>
+    <Postage
+      id={message.id}
+      name={message.name}
+      date={new Date(message.date)}
+      source={message.source}
+    />
   </div>
-  <div class="message__content">
-    <p>{message.message}</p>
-  </div>
+  <p class="message__content">{message.message}</p>
   {
     message.response && (
       <div class="message__response">
@@ -47,62 +43,83 @@ const isWebLink = /^https?:\/\//i.test(message.link ?? "");
 
 <style>
   .message {
-    padding: 2em;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1.25em;
     background-color: var(--color-bg);
-    border: 3px solid var(--color-surface);
+    border: 3px solid var(--color-surface-strong);
     border-radius: var(--radius);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+
+  .message:nth-child(3n + 1) {
+    transform: rotate(-0.6deg);
+  }
+
+  .message:nth-child(3n + 2) {
+    transform: rotate(0.5deg);
+  }
+
+  .message:nth-child(3n) {
+    transform: rotate(-0.3deg);
   }
 
   .message__info {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75em;
   }
 
   .message__person {
-    flex-grow: 1;
-    display: flex;
-    align-items: center;
+    min-width: 0;
   }
 
-  .message__date {
-    display: block;
+  .message__person > h2 {
+    margin: 0;
+    color: cyan;
+    font-family: var(--mono);
+    font-size: 1.1em;
+    font-weight: 500;
   }
 
-  .message__person > *,
+  .message__person > a {
+    display: inline-block;
+    margin-top: 0.5em;
+    font-family: var(--mono);
+    font-size: var(--code);
+  }
+
+  .message__content {
+    margin: 1em 0 0;
+    white-space: pre-line;
+  }
+
+  .message__response {
+    margin-top: 1em;
+    padding-top: 0.75em;
+    border-top: 2px dashed #3a3a3a;
+  }
+
   .message__response > * {
     margin: 0;
   }
 
-  .message__person > a {
-    font-size: calc(0.6 * var(--body));
-  }
-
-  .message__person > h2 {
-    flex-grow: 1;
-  }
-
-  .message__response {
-    padding: 1em;
-    border: 1px solid var(--color-surface);
-    border-radius: var(--radius-sm);
-  }
-
   .message__response > h3 {
-    font-size: unset;
+    color: #ff7dff;
+    font-family: var(--mono);
+    font-size: var(--code);
+    font-weight: 500;
   }
 
-  .message__date {
-    margin: 0;
-  }
-
-  @media screen and (min-width: 768px) {
+  @container (max-width: 380px) {
     .message__info {
-      flex-direction: row;
-      align-items: center;
+      flex-direction: column-reverse;
+      gap: 0.25em;
     }
 
-    .message__person {
-      display: block;
+    .message__info > :global(.postage) {
+      align-self: flex-end;
     }
   }
 </style>
