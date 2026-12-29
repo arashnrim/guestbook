@@ -121,6 +121,9 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     >
       +
     </button>
+    <button type="button" id="delete" aria-label="Delete doodle" hidden>
+      Delete
+    </button>
     <p id="doodle-status" role="status"></p>
   </div>
 </div>
@@ -295,12 +298,14 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
   .tools__status {
     display: flex;
     flex-basis: 100%;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5em;
     min-height: 48px;
   }
 
   #doodle-status {
+    flex: 1 1 14em;
     margin: 0;
     color: var(--postcard-muted);
     font-size: 0.8em;

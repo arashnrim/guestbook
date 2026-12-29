@@ -69,6 +69,7 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
     tools.querySelectorAll<HTMLButtonElement>("[data-lettering]");
   const resizeButtons =
     tools.querySelectorAll<HTMLButtonElement>("[data-resize]");
+  const deleteButton = tools.querySelector<HTMLButtonElement>("#delete")!;
   const status = tools.querySelector("#doodle-status")!;
 
   let doodle: Doodle = parseDoodle(field.value) ?? createDoodle();
@@ -182,6 +183,7 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
       button.setAttribute("aria-pressed", String(pressed));
     }
     for (const button of resizeButtons) button.hidden = !held;
+    deleteButton.hidden = !held;
     undoButton.disabled = !history.length;
     clearButton.disabled = !doodle.strokes.length;
     field.disabled = isBlank(doodle);
@@ -349,6 +351,19 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
     changeHeld(center, bigger ? scale * RESIZE_STEP : scale / RESIZE_STEP);
   };
 
+  const deleteHeld = () => {
+    if (!held) return;
+    const { name, count } = held;
+    remember();
+    doodle.strokes = doodle.strokes.slice(0, -count);
+    held = undefined;
+    render();
+    say(`Deleted the ${name}! Press 'Undo' to recover.`);
+    // The delete button has just been hidden, which would lose the focus.
+    tools.querySelector<HTMLElement>(`[data-ready-made="${name}"]`)!.focus();
+  };
+  deleteButton.addEventListener("click", deleteHeld);
+
   tools.addEventListener("click", (event) => {
     const button = (event.target as Element).closest("button");
     if (button?.dataset.resize && held) {
@@ -397,7 +412,11 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
     const arrow = ARROWS[event.key];
     const bigger = event.key === "+" || event.key === "=";
     const smaller = event.key === "-";
-    if (!held || !target.closest("#ready-made, [data-resize]")) return;
+    if (!held || !target.closest("#ready-made, .tools__status")) return;
+    if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      return deleteHeld();
+    }
     if (!(arrow || bigger || smaller) || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     if (!event.repeat) remember();
