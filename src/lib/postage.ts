@@ -1,4 +1,4 @@
-// Each colour has at least 3:1 contrast with the hand and the pencil on the
+// Each color has at least 3:1 contrast with the hand and the pencil on the
 // stamp, and at least 4.5:1 with its white "hi".
 const STAMP_COLORS = [
   "#4b2a78",
@@ -14,7 +14,7 @@ const STAMP_COLORS = [
 ];
 const BLANK_STAMP_COLOR = "#3d3d46";
 
-/** The same name always gets the same colour, however it's capitalised. */
+/** The same name always gets the same color, however it's capitalized. */
 export function getStampColor(name: string) {
   const key = name.normalize("NFC").trim().toLowerCase();
   if (!key) return BLANK_STAMP_COLOR;
