@@ -248,11 +248,14 @@ import { actions } from "astro:actions";
 
     event.preventDefault();
     flight = fly();
+    // Browsers pause animations in hidden tabs, which would hold the card back.
+    const timer = setTimeout(() => flight?.finish(), 1000);
     // A cancelled flight, from pressing Back, shouldn't send the card.
     const landed = await flight.finished.then(
       () => true,
       () => false,
     );
+    clearTimeout(timer);
     if (landed) form.submit();
   });
 
