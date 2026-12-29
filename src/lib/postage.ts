@@ -1,6 +1,17 @@
 // Each colour has at least 3:1 contrast with the hand and the pencil on the
 // stamp, and at least 4.5:1 with its white "hi".
-const STAMP_COLOURS = ["#4b2a78", "#1d3f86", "#0d4a2d", "#0a4853", "#6e1646"];
+const STAMP_COLOURS = [
+  "#4b2a78",
+  "#1d3f86",
+  "#0d4a2d",
+  "#0a4853",
+  "#6e1646",
+  "#691616",
+  "#54300f",
+  "#3e4209",
+  "#2d2a8c",
+  "#66197a",
+];
 const BLANK_STAMP_COLOUR = "#3d3d46";
 
 /** The same name always gets the same colour, however it's capitalised. */
