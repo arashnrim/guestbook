@@ -9,9 +9,16 @@ interface Props {
 const { message } = Astro.props;
 // Links with other schemes, such as javascript:, can run code when clicked.
 const isWebLink = /^https?:\/\//i.test(message.link ?? "");
+
+// Random-looking, but based on the ID so that a card always leans the same way.
+// It's from -1 to -0.5 or 0.5 to 1, since smaller angles look like no angle.
+const mixed = Math.imul(message.id, 0x9e3779b1);
+const hash = Math.imul(mixed ^ (mixed >>> 16), 0x45d9f3b) >>> 0;
+const random = hash / 2 ** 31 - 1;
+const tilt = (random < 0 ? -0.5 : 0.5) + random / 2;
 ---
 
-<div class="message">
+<div class="message" style={`--tilt: ${tilt.toFixed(2)}`}>
   <div class="message__info">
     <div class="message__person">
       <h2>{message.name}</h2>
@@ -51,27 +58,32 @@ const isWebLink = /^https?:\/\//i.test(message.link ?? "");
     border-radius: var(--radius);
     overflow-wrap: anywhere;
     container-type: inline-size;
+    transform: rotate(calc(var(--tilt) * 0.6deg));
   }
 
-  /* Five angles, so that they don't line up with two or three columns */
-  .message:nth-child(5n + 1) {
-    transform: rotate(-0.6deg);
+  /* The outer columns fan outwards. The breakpoints match Messages.astro. */
+  @media screen and (min-width: 1024px) and (max-width: 1535.98px) {
+    .message:nth-child(odd) {
+      transform: rotate(calc(-0.7deg + var(--tilt) * 0.15deg));
+    }
+
+    .message:nth-child(even) {
+      transform: rotate(calc(0.7deg + var(--tilt) * 0.15deg));
+    }
   }
 
-  .message:nth-child(5n + 2) {
-    transform: rotate(0.5deg);
-  }
+  @media screen and (min-width: 1536px) {
+    .message:nth-child(3n + 1) {
+      transform: rotate(calc(-0.7deg + var(--tilt) * 0.15deg));
+    }
 
-  .message:nth-child(5n + 3) {
-    transform: rotate(-0.8deg);
-  }
+    .message:nth-child(3n + 2) {
+      transform: rotate(calc(var(--tilt) * 0.5deg));
+    }
 
-  .message:nth-child(5n + 4) {
-    transform: rotate(0.7deg);
-  }
-
-  .message:nth-child(5n) {
-    transform: rotate(-0.5deg);
+    .message:nth-child(3n) {
+      transform: rotate(calc(0.7deg + var(--tilt) * 0.15deg));
+    }
   }
 
   .message__info {
