@@ -26,15 +26,13 @@ export function getStampColour(name: string) {
   return STAMP_COLOURS[hash % STAMP_COLOURS.length];
 }
 
-// Visitors who picked "website", "blog" and so on weren't told that their
-// answer would be public, so only these newer values appear on postmarks.
 const ORIGINS = new Map([
-  ["via-website", "via arash.codes"],
-  ["via-blog", "via the blog"],
-  ["via-garden", "via the garden"],
-  ["via-social", "via a friend"],
-  ["via-exploring", "via the interwebs"],
-  ["via-other", "via somewhere"],
+  ["website", "via arash.codes"],
+  ["blog", "via the blog"],
+  ["garden", "via the garden"],
+  ["social", "via a friend"],
+  ["exploring", "via the interwebs"],
+  ["other", "via somewhere"],
 ]);
 
 export function getOrigin(source?: string | null) {
