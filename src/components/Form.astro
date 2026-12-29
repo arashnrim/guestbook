@@ -20,7 +20,8 @@ import { actions } from "astro:actions";
         name="message"
         placeholder="Your message"
         maxlength="5000"
-        required></textarea>
+        required
+      ></textarea>
     </div>
 
     <div class="postcard__details">
@@ -76,15 +77,17 @@ import { actions } from "astro:actions";
 
   <div class="form__send">
     <p id="public-notice">
-      Everything on your card, including how you landed here, will be public once
-      I've approved it.
+      Everything on your card, including how you landed here, will be public
+      once I've approved it.
     </p>
-    <button type="submit" aria-describedby="public-notice">Up and away!</button>
+    <button type="submit" aria-describedby="public-notice">
+      Up and away!
+    </button>
   </div>
 </form>
 
 <script>
-  import { getOrigin, getPostmarkDate, getStampColour } from "@lib/postage";
+  import { getOrigin, getPostmarkDate, getStampColor } from "@lib/postage";
 
   const form = document.querySelector<HTMLFormElement>("#hero__form")!;
   const postcard = form.querySelector<HTMLElement>("#postcard")!;
@@ -107,7 +110,7 @@ import { actions } from "astro:actions";
     write("day", day);
     write("year", year);
     write("origin", getOrigin(source.value));
-    postage.style.setProperty("--stamp", getStampColour(name.value));
+    postage.style.setProperty("--stamp", getStampColor(name.value));
   };
 
   name.addEventListener("input", updatePostage);

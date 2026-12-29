@@ -1,5 +1,5 @@
 ---
-import { getOrigin, getPostmarkDate, getStampColour } from "@lib/postage";
+import { getOrigin, getPostmarkDate, getStampColor } from "@lib/postage";
 
 interface Props {
   /** Tells this postmark's curved text apart from the others on the page. */
@@ -15,7 +15,7 @@ const origin = getOrigin(source);
 const arc = `postmark-arc-${id}`;
 ---
 
-<div class="postage" style={`--stamp: ${getStampColour(name)}`}>
+<div class="postage" style={`--stamp: ${getStampColor(name)}`}>
   <div class="stamp" aria-hidden="true">
     <div class="stamp__picture">
       <span>hi</span>
@@ -28,21 +28,27 @@ const arc = `postmark-arc-${id}`;
     <span data-origin>{origin}</span>
   </p>
   <svg class="postmark" viewBox="0 0 180 98" aria-hidden="true">
-    <defs><path id={arc} d="M14 49a31 31 0 0 1 62 0"></path></defs>
+    <defs>
+      <path id={arc} d="M14 49a31 31 0 0 1 62 0"></path>
+    </defs>
     <g>
       <circle cx="45" cy="49" r="43"></circle>
       <circle cx="45" cy="49" r="27"></circle>
-      {
-        [26, 38, 50, 62].map((y) => (
-          <path d={`M88 ${y}q9-7 18 0t18 0 18 0 14 0`} />
-        ))
-      }
+      {[26, 38, 50, 62].map((y) => (
+        <path d={`M88 ${y}q9-7 18 0t18 0 18 0 14 0`} />
+      ))}
     </g>
     <text class="postmark__origin">
-      <textPath href={`#${arc}`} startOffset="50%" data-origin>{origin}</textPath>
+      <textPath href={`#${arc}`} startOffset="50%" data-origin>
+        {origin}
+      </textPath>
     </text>
-    <text class="postmark__day" x="45" y="47" data-day>{day}</text>
-    <text class="postmark__year" x="45" y="61" data-year>{year}</text>
+    <text class="postmark__day" x="45" y="47" data-day>
+      {day}
+    </text>
+    <text class="postmark__year" x="45" y="61" data-year>
+      {year}
+    </text>
   </svg>
 </div>
 
