@@ -73,10 +73,14 @@ import { actions } from "astro:actions";
 
     <Doodle doodle={createDoodle()} label="Your doodle" />
   </div>
-  <button type="button" id="flip" class="flip" hidden>Flip card</button>
-  <DoodleTools />
-  <input type="hidden" id="doodle" name="doodle" disabled />
 
+  <button type="button" id="flip" class="flip" hidden>
+    Flip card
+  </button>
+
+  <DoodleTools />
+
+  <input type="hidden" id="doodle" name="doodle" disabled />
   <input type="text" id="potofhoney" name="potofhoney" />
 
   <img id="hand" src="/favicon.svg" alt="" width="76" height="76" />
@@ -87,8 +91,8 @@ import { actions } from "astro:actions";
 
   <div class="form__send">
     <p id="public-notice">
-      Don't include private information here, because everything on this card
-      will be made public once approved!
+      Don't include private info here: everything on this card will be public
+      once approved!
     </p>
     <button type="submit" aria-describedby="public-notice">
       Up and away!
@@ -145,6 +149,8 @@ import { actions } from "astro:actions";
     tools.hidden = isFlipped(postcard);
     await turned;
     tools.hidden = !isFlipped(postcard);
+    // The mouse can bring the hand back before the sides swap.
+    moveHand();
   };
   flipButton.hidden = false;
   flipButton.addEventListener("click", turnOver);
@@ -163,8 +169,16 @@ import { actions } from "astro:actions";
   }).observe(sheet);
 
   // The hand holds the pencil for anyone drawing with a mouse.
-  sheet.addEventListener("pointermove", (event) => {
-    const onPaper = (event.target as Element).closest("svg");
+  const paper = sheet.querySelector("svg")!;
+  addEventListener("pointermove", (event) => {
+    if (!isFlipped(postcard)) return;
+    // A line can be dragged off the paper, so the event's target isn't enough.
+    const { left, right, top, bottom } = paper.getBoundingClientRect();
+    const onPaper =
+      event.clientX >= left &&
+      event.clientX <= right &&
+      event.clientY >= top &&
+      event.clientY <= bottom;
     if (event.pointerType !== "mouse" || !onPaper) {
       hand.style.opacity = "0";
       return;
@@ -175,8 +189,8 @@ import { actions } from "astro:actions";
     hand.style.top = `${event.clientY - formBox.top - hand.offsetHeight * 0.93}px`;
     hand.style.opacity = "1";
   });
-  sheet.addEventListener("pointerleave", () => {
-    hand.style.opacity = "0";
+  document.documentElement.addEventListener("pointerleave", () => {
+    if (isFlipped(postcard)) hand.style.opacity = "0";
   });
 
   name.addEventListener("input", () => {
@@ -237,6 +251,8 @@ import { actions } from "astro:actions";
 
   let strokes = 0;
   const moveHand = (writing = false) => {
+    // On the doodle side, the hand follows the mouse instead.
+    if (isFlipped(postcard)) return;
     const field = document.activeElement;
     hand.style.transitionProperty = "";
     const isTextField =
@@ -527,7 +543,6 @@ import { actions } from "astro:actions";
 
   #public-notice {
     margin: 0;
-    max-width: 30em;
     color: var(--postcard-muted);
     font-size: 0.8em;
   }

@@ -1,10 +1,6 @@
 ---
 import { createDoodle, getPath, PAPERS } from "@lib/doodle";
-import {
-  createReadyMade,
-  READY_MADE,
-  type ReadyMade,
-} from "@lib/ready-made";
+import { createReadyMade, READY_MADE, type ReadyMade } from "@lib/ready-made";
 
 const { paper, lettering } = createDoodle();
 const papers = Object.entries(PAPERS);
@@ -16,108 +12,117 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
 
 <div id="tools" hidden>
   <fieldset>
-    <legend>Paper: <span data-name="paper">{paper}</span></legend>
-    {
-      papers.map(([name, { color, grain }]) => (
-        <label
-          class="tool tool--paper"
-          title={name}
-          style={{ "--paper": color, "--grain": `var(--grain-${grain})` }}
-        >
-          <input
-            type="radio"
-            name="doodle-paper"
-            value={name}
-            aria-label={name}
-            checked={name === paper}
-          />
-          <i />
-        </label>
-      ))
-    }
+    <legend>Paper</legend>
+    {papers.map(([name, { color, grain }]) => (
+      <label
+        class="tool tool--paper"
+        title={name}
+        style={{ "--paper": color, "--grain": `var(--grain-${grain})` }}
+      >
+        <input
+          type="radio"
+          name="doodle-paper"
+          value={name}
+          aria-label={name}
+          checked={name === paper}
+        />
+        <i />
+      </label>
+    ))}
   </fieldset>
 
   <fieldset>
-    <legend>Pen: <span data-name="pen">{pens[0].name}</span></legend>
-    {
-      pens.map(({ name, color }, i) => (
-        <label class="tool tool--pen" title={name} style={{ "--pen": color }}>
-          <input
-            type="radio"
-            name="doodle-pen"
-            value={i}
-            aria-label={name}
-            checked={i === 0}
-          />
-          <i />
-        </label>
-      ))
-    }
+    <legend>Pen</legend>
+    {pens.map(({ name, color }, i) => (
+      <label class="tool tool--pen" title={name} style={{ "--pen": color }}>
+        <input
+          type="radio"
+          name="doodle-pen"
+          value={i}
+          aria-label={name}
+          checked={i === 0}
+        />
+        <i />
+      </label>
+    ))}
   </fieldset>
 
   <fieldset>
     <legend>Thickness</legend>
-    {
-      widths.map((name, i) => (
-        <label class="tool tool--width" title={name}>
-          <input
-            type="radio"
-            name="doodle-width"
-            value={i}
-            aria-label={name}
-            checked={i === 1}
-          />
-          <i style={{ "--size": `${[5, 11, 22][i]}px` }} />
-        </label>
-      ))
-    }
+    {widths.map((name, i) => (
+      <label class="tool tool--width" title={name}>
+        <input
+          type="radio"
+          name="doodle-width"
+          value={i}
+          aria-label={name}
+          checked={i === 1}
+        />
+        <i style={{ "--size": `${[5, 11, 22][i]}px` }} />
+      </label>
+    ))}
   </fieldset>
 
   <fieldset>
     <legend>Lettering</legend>
-    {
-      Object.entries(letterings).map(([value, name]) => (
-        <label class="tool tool--lettering">
-          <input
-            type="radio"
-            name="doodle-lettering"
-            value={value}
-            checked={value === lettering}
-          />
-          <span style={{ fontFamily: `var(--${value})` }}>{name}</span>
-        </label>
-      ))
-    }
+    {Object.entries(letterings).map(([value, name]) => (
+      <button
+        type="button"
+        data-lettering={value}
+        aria-pressed={value === lettering ? "true" : "false"}
+        style={{ fontFamily: `var(--${value})` }}
+      >
+        {name}
+      </button>
+    ))}
   </fieldset>
 
   <fieldset id="ready-made">
     <legend>Ready-made doodles</legend>
-    {
-      readyMade.map((name) => (
-        <button
-          type="button"
-          data-ready-made={name}
-          aria-label={`Add a ${name}`}
-          title={name}
-        >
-          <svg viewBox="-130 -130 260 260" aria-hidden="true">
-            {createReadyMade(name, [0, 0], 0, 0).map((stroke) => (
-              <path d={getPath(stroke)} />
-            ))}
-          </svg>
-        </button>
-      ))
-    }
-    <button type="button" data-resize="smaller" disabled>Smaller</button>
-    <button type="button" data-resize="bigger" disabled>Bigger</button>
+    {readyMade.map((name) => (
+      <button
+        type="button"
+        data-ready-made={name}
+        aria-label={`Add a ${name}`}
+        title={name}
+      >
+        <svg viewBox="-130 -130 260 260" aria-hidden="true">
+          {createReadyMade(name, [0, 0], 0, 0).map((stroke) => (
+            <path d={getPath(stroke)} />
+          ))}
+        </svg>
+      </button>
+    ))}
   </fieldset>
 
   <div class="tools__edit">
-    <button type="button" id="undo" disabled>Undo</button>
-    <button type="button" id="start-over" disabled>Start over</button>
+    <button type="button" id="undo" disabled>
+      Undo
+    </button>
+    <button type="button" id="start-over" disabled>
+      Start over
+    </button>
   </div>
 
-  <p id="doodle-status" role="status"></p>
+  <div class="tools__status">
+    <button
+      type="button"
+      data-resize="smaller"
+      aria-label="Make doodle smaller"
+      hidden
+    >
+      -
+    </button>
+    <button
+      type="button"
+      data-resize="bigger"
+      aria-label="Make doodle bigger"
+      hidden
+    >
+      +
+    </button>
+    <p id="doodle-status" role="status"></p>
+  </div>
 </div>
 
 <style>
@@ -132,11 +137,17 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
   fieldset {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
+    gap: 0.5em;
     min-width: 0;
     margin: 0;
     border: 0;
     padding: 0;
+  }
+
+  fieldset:has(.tool--paper),
+  fieldset:has(.tool--pen),
+  fieldset:has(.tool--width) {
+    gap: 0;
   }
 
   legend {
@@ -163,6 +174,7 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     min-width: 44px;
     height: 44px;
     border-radius: var(--button-radius);
+    transition: box-shadow 0.2s ease-out;
   }
 
   .tool > input {
@@ -179,9 +191,14 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     box-sizing: border-box;
     width: 34px;
     height: 34px;
-    border: 2px solid #6b6b6b;
+    outline: 2px solid #6b6b6b;
     border-radius: 50%;
     pointer-events: none;
+    transition: outline 0.2s ease-out;
+  }
+
+  .tool:hover > i {
+    outline-color: var(--color-text);
   }
 
   .tool--paper > i {
@@ -196,27 +213,24 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
   .tool--width > i {
     width: var(--size);
     height: var(--size);
-    border: 0;
+    outline: 0;
     background-color: var(--color-text);
-  }
-
-  .tool--lettering {
-    padding: 0 0.75em;
-    box-shadow: inset 0 0 0 2px #6b6b6b;
-    font-size: 16px;
-  }
-
-  .tool--lettering > span {
-    pointer-events: none;
   }
 
   :is(.tool--paper, .tool--pen):has(:checked) > i {
     outline: 3px solid var(--color-text);
+  }
+
+  :is(.tool--pen):has(:checked) > i {
     outline-offset: 2px;
   }
 
-  :is(.tool--width, .tool--lettering):has(:checked) {
-    box-shadow: inset 0 0 0 3px var(--color-text);
+  .tool--width:has(:checked) {
+    box-shadow: inset 0 0 0 2px var(--color-text);
+  }
+
+  button[aria-pressed="true"] {
+    border-color: var(--color-text);
   }
 
   .tool:has(:focus-visible) {
@@ -233,11 +247,17 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     .tool:has(:checked) {
       outline: 3px solid Highlight;
     }
+
+    button[aria-pressed="true"] {
+      border-color: Highlight;
+    }
   }
 
-  button {
-    min-height: 44px;
-    font-size: 16px;
+  @media (prefers-reduced-motion: reduce) {
+    .tool,
+    .tool > i {
+      transition: none;
+    }
   }
 
   button:disabled {
@@ -249,7 +269,6 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
   #ready-made > [data-ready-made] {
     width: 48px;
     padding: 3px;
-    border-width: 2px;
   }
 
   #ready-made svg {
@@ -262,14 +281,26 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     stroke-linejoin: round;
   }
 
+  [data-resize] {
+    flex-shrink: 0;
+    width: 48px;
+  }
+
   .tools__edit {
     display: flex;
     gap: 0.5em;
   }
 
-  #doodle-status {
+  /* As tall as its buttons, so the page doesn't move when they appear */
+  .tools__status {
+    display: flex;
     flex-basis: 100%;
-    min-height: 1.5em;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 48px;
+  }
+
+  #doodle-status {
     margin: 0;
     color: var(--postcard-muted);
     font-size: 0.8em;

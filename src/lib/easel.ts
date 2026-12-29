@@ -65,6 +65,8 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
   const svg = sheet.querySelector("svg")!;
   const undoButton = tools.querySelector<HTMLButtonElement>("#undo")!;
   const clearButton = tools.querySelector<HTMLButtonElement>("#start-over")!;
+  const letteringButtons =
+    tools.querySelectorAll<HTMLButtonElement>("[data-lettering]");
   const resizeButtons =
     tools.querySelectorAll<HTMLButtonElement>("[data-resize]");
   const status = tools.querySelector("#doodle-status")!;
@@ -108,6 +110,24 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
 
   const getHeldBox = () => getBox(doodle.strokes.slice(-held!.count));
 
+  /** What pressing here would do to the held doodle, if anything */
+  const getGrip = ([x, y]: Point) => {
+    if (!held) return;
+    const { left, right, top, bottom } = getHeldBox();
+    // About the size of a fingertip on a phone
+    if (Math.hypot(x - right - 30, y - bottom - 30) < 90) return "resize";
+    const inside =
+      x > left - 30 && x < right + 30 && y > top - 30 && y < bottom + 30;
+    return inside ? "move" : undefined;
+  };
+
+  const updateCursor = (point: Point) => {
+    const grip = getGrip(point);
+    svg.style.cursor = grip
+      ? { move: "grab", resize: "nwse-resize" }[grip]
+      : "";
+  };
+
   const render = () => {
     const paper = PAPERS[doodle.paper];
     sheet.dataset.lettering = doodle.lettering;
@@ -138,12 +158,13 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
       handle.setAttribute("r", "22");
       handle.setAttribute("fill", paper.ink);
       svg.append(outline, handle);
+    } else {
+      svg.style.cursor = "";
     }
 
     for (const input of tools.querySelectorAll("input")) {
       const value = {
         "doodle-paper": doodle.paper,
-        "doodle-lettering": doodle.lettering,
         "doodle-pen": String(pen),
         "doodle-width": String(width),
       }[input.name];
@@ -155,11 +176,12 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
       input.parentElement!.title = name;
       input.parentElement!.style.setProperty("--pen", color);
     }
-    tools.querySelector('[data-name="paper"]')!.textContent = doodle.paper;
-    tools.querySelector('[data-name="pen"]')!.textContent =
-      paper.pens[pen].name;
 
-    for (const button of resizeButtons) button.disabled = !held;
+    for (const button of letteringButtons) {
+      const pressed = button.dataset.lettering === doodle.lettering;
+      button.setAttribute("aria-pressed", String(pressed));
+    }
+    for (const button of resizeButtons) button.hidden = !held;
     undoButton.disabled = !history.length;
     clearButton.disabled = !doodle.strokes.length;
     field.disabled = isBlank(doodle);
@@ -239,17 +261,15 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
     const [x, y] = getPosition(event);
 
     if (held) {
-      const { left, right, top, bottom } = getHeldBox();
       const { center } = held;
-      // About the size of a fingertip on a phone
-      const resizing = Math.hypot(x - right - 30, y - bottom - 30) < 90;
-      const inside =
-        x > left - 30 && x < right + 30 && y > top - 30 && y < bottom + 30;
-      if (resizing || inside) {
+      const grip = getGrip([x, y]);
+      if (grip) {
+        const resizing = grip === "resize";
         svg.setPointerCapture(event.pointerId);
         remember();
         const reach = Math.hypot(x - center[0], y - center[1]);
         dragging = { from: [x, y], held, resizing, reach };
+        svg.style.cursor = resizing ? "nwse-resize" : "grabbing";
         return;
       }
       held = undefined;
@@ -281,7 +301,7 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
       }
       return;
     }
-    if (!drawing) return;
+    if (!drawing) return updateCursor(getPosition(event));
 
     // Browsers group quick movements into one event.
     const moves = event.getCoalescedEvents?.() ?? [];
@@ -301,11 +321,12 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
     drawing.path.setAttribute("d", getPath(drawing.stroke));
   });
 
-  const finish = () => {
+  const finish = (event: PointerEvent) => {
     if (drawing) doodle.strokes.push(drawing.stroke);
     if (drawing || dragging) {
       drawing = dragging = undefined;
       render();
+      updateCursor(getPosition(event));
     }
   };
   svg.addEventListener("pointerup", finish);
@@ -313,10 +334,9 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
 
   tools.addEventListener("change", (event) => {
     const { name, value } = event.target as HTMLInputElement;
-    if (name === "doodle-paper" || name === "doodle-lettering") remember();
-    if (name === "doodle-paper") doodle.paper = value as PaperName;
-    if (name === "doodle-lettering") {
-      doodle.lettering = value as Doodle["lettering"];
+    if (name === "doodle-paper") {
+      remember();
+      doodle.paper = value as PaperName;
     }
     if (name === "doodle-pen") pen = Number(value);
     if (name === "doodle-width") width = Number(value);
@@ -336,6 +356,16 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
       return resize(button.dataset.resize === "bigger");
     }
 
+    const lettering = button?.dataset.lettering as
+      | Doodle["lettering"]
+      | undefined;
+    if (lettering) {
+      if (lettering === doodle.lettering) return;
+      remember();
+      doodle.lettering = lettering;
+      return render();
+    }
+
     const name = button?.dataset.readyMade as ReadyMade | undefined;
     if (!name) return;
 
@@ -352,7 +382,9 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
     doodle.strokes.push(...strokes);
     held = { name, count: strokes.length, center, scale: 1 };
     render();
-    say(`Added a ${name}. Drag it to move it, or its corner to resize it. The arrow, + and − keys work too.`);
+    say(
+      `Drag the ${name} or use the arrow keys to move it around. To resize, drag its bottom right corner or use the + and − keys/button.`,
+    );
   });
 
   tools.addEventListener("keydown", (event) => {
@@ -365,7 +397,7 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
     const arrow = ARROWS[event.key];
     const bigger = event.key === "+" || event.key === "=";
     const smaller = event.key === "-";
-    if (!held || !target.closest("#ready-made")) return;
+    if (!held || !target.closest("#ready-made, [data-resize]")) return;
     if (!(arrow || bigger || smaller) || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     if (!event.repeat) remember();
@@ -380,7 +412,7 @@ export function setUpEasel({ sheet, tools, field }: Easel) {
     doodle.strokes = [];
     held = undefined;
     render();
-    say("All clear. Undo brings it back.");
+    say("Cleared! Press 'Undo' to recover.");
     undoButton.focus();
   });
 
