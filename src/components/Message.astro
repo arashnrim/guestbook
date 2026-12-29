@@ -53,16 +53,25 @@ const isWebLink = /^https?:\/\//i.test(message.link ?? "");
     container-type: inline-size;
   }
 
-  .message:nth-child(3n + 1) {
+  /* Five angles, so that they don't line up with two or three columns */
+  .message:nth-child(5n + 1) {
     transform: rotate(-0.6deg);
   }
 
-  .message:nth-child(3n + 2) {
+  .message:nth-child(5n + 2) {
     transform: rotate(0.5deg);
   }
 
-  .message:nth-child(3n) {
-    transform: rotate(-0.3deg);
+  .message:nth-child(5n + 3) {
+    transform: rotate(-0.8deg);
+  }
+
+  .message:nth-child(5n + 4) {
+    transform: rotate(0.7deg);
+  }
+
+  .message:nth-child(5n) {
+    transform: rotate(-0.5deg);
   }
 
   .message__info {
