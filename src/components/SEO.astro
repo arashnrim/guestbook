@@ -8,7 +8,6 @@ const { title } = Astro.props;
   content="Leave a message on Arash's guestbook, and drop a link to what you've made on your corner of the internet!"
 />
 
-<!-- Open Graph -->
 <meta
   property="og:title"
   content={title ? `${title} | Arash's Guestbook` : "Arash's Guestbook"}
@@ -30,7 +29,6 @@ const { title } = Astro.props;
 <meta property="og:site_name" content="Arash's Guestbook" />
 <meta property="og:url" content={Astro.url} />
 
-<!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:site" content="@arashnrim" />
 <meta

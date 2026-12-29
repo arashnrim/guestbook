@@ -11,7 +11,6 @@ const { VERCEL_BYPASS_TOKEN } = loadEnv(
 
 import vercel from "@astrojs/vercel";
 
-// https://astro.build/config
 export default defineConfig({
   compressHTML: true,
   integrations: [design()],

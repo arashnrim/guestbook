@@ -26,6 +26,6 @@ export const notifyWebhook = async (message: Message) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("Webhook notification failed:", errorMessage);
-    throw error; // Re-throw for caller to handle
+    throw error;
   }
 };
