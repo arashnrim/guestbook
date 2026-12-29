@@ -1,4 +1,5 @@
 ---
+import Postage from "@components/Postage.astro";
 import type { Message } from "@db/schema";
 
 interface Props {
@@ -8,9 +9,16 @@ interface Props {
 const { message } = Astro.props;
 // Links with other schemes, such as javascript:, can run code when clicked.
 const isWebLink = /^https?:\/\//i.test(message.link ?? "");
+
+// Random-looking, but based on the ID so that a card always leans the same way.
+// It's from -1 to -0.5 or 0.5 to 1, since smaller angles look like no angle.
+const mixed = Math.imul(message.id, 0x9e3779b1);
+const hash = Math.imul(mixed ^ (mixed >>> 16), 0x45d9f3b) >>> 0;
+const random = hash / 2 ** 31 - 1;
+const tilt = (random < 0 ? -0.5 : 0.5) + random / 2;
 ---
 
-<div class="message">
+<div class="message" style={`--tilt: ${tilt.toFixed(2)}`}>
   <div class="message__info">
     <div class="message__person">
       <h2>{message.name}</h2>
@@ -22,19 +30,14 @@ const isWebLink = /^https?:\/\//i.test(message.link ?? "");
         )
       }
     </div>
-    <p class="message__date">
-      {
-        new Date(message.date).toLocaleDateString("en-SG", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-      }
-    </p>
+    <Postage
+      id={message.id}
+      name={message.name}
+      date={new Date(message.date)}
+      source={message.source}
+    />
   </div>
-  <div class="message__content">
-    <p>{message.message}</p>
-  </div>
+  <p class="message__content">{message.message}</p>
   {
     message.response && (
       <div class="message__response">
@@ -47,62 +50,96 @@ const isWebLink = /^https?:\/\//i.test(message.link ?? "");
 
 <style>
   .message {
-    padding: 2em;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1.25em;
     background-color: var(--color-bg);
-    border: 3px solid var(--color-surface);
+    border: 3px solid var(--color-surface-strong);
     border-radius: var(--radius);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    transform: rotate(calc(var(--tilt) * 0.6deg));
+  }
+
+  /* The outer columns fan outwards. The breakpoints match Messages.astro. */
+  @media screen and (min-width: 1024px) and (max-width: 1535.98px) {
+    .message:nth-child(odd) {
+      transform: rotate(calc(-0.7deg + var(--tilt) * 0.15deg));
+    }
+
+    .message:nth-child(even) {
+      transform: rotate(calc(0.7deg + var(--tilt) * 0.15deg));
+    }
+  }
+
+  @media screen and (min-width: 1536px) {
+    .message:nth-child(3n + 1) {
+      transform: rotate(calc(-0.7deg + var(--tilt) * 0.15deg));
+    }
+
+    .message:nth-child(3n + 2) {
+      transform: rotate(calc(var(--tilt) * 0.5deg));
+    }
+
+    .message:nth-child(3n) {
+      transform: rotate(calc(0.7deg + var(--tilt) * 0.15deg));
+    }
   }
 
   .message__info {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75em;
   }
 
   .message__person {
-    flex-grow: 1;
-    display: flex;
-    align-items: center;
+    min-width: 0;
   }
 
-  .message__date {
-    display: block;
+  .message__person > h2 {
+    margin: 0;
+    color: cyan;
+    font-family: var(--mono);
+    font-size: 1.1em;
+    font-weight: 500;
   }
 
-  .message__person > *,
+  .message__person > a {
+    display: inline-block;
+    margin-top: 0.5em;
+    font-size: calc(0.6 * var(--body));
+  }
+
+  .message__content {
+    margin: 1em 0 0;
+    white-space: pre-line;
+  }
+
+  .message__response {
+    margin-top: 1em;
+    padding-top: 0.75em;
+    border-top: 2px dashed #3a3a3a;
+  }
+
   .message__response > * {
     margin: 0;
   }
 
-  .message__person > a {
-    font-size: calc(0.6 * var(--body));
-  }
-
-  .message__person > h2 {
-    flex-grow: 1;
-  }
-
-  .message__response {
-    padding: 1em;
-    border: 1px solid var(--color-surface);
-    border-radius: var(--radius-sm);
-  }
-
   .message__response > h3 {
-    font-size: unset;
+    color: #ff7dff;
+    font-family: var(--mono);
+    font-size: var(--code);
+    font-weight: 500;
   }
 
-  .message__date {
-    margin: 0;
-  }
-
-  @media screen and (min-width: 768px) {
+  @container (max-width: 380px) {
     .message__info {
-      flex-direction: row;
-      align-items: center;
+      flex-direction: column-reverse;
+      gap: 0.25em;
     }
 
-    .message__person {
-      display: block;
+    .message__info > :global(.postage) {
+      align-self: flex-end;
     }
   }
 </style>

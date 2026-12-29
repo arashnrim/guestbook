@@ -7,6 +7,7 @@
     "paths": {
       "@components/*": ["src/components/*"],
       "@data/*": ["data/*"],
+      "@lib/*": ["src/lib/*"],
       "@images/*": ["src/images/*"],
       "@layouts/*": ["src/layouts/*"],
       "@styles/*": ["src/styles/*"],

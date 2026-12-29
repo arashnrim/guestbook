@@ -1,82 +1,444 @@
 ---
+import Postage from "@components/Postage.astro";
 import { actions } from "astro:actions";
 ---
 
+<div id="success" tabindex="-1">
+  <p>
+    Thanks for your message! It should appear in the list below shortly after
+    I've had a chance to review it.
+  </p>
+  <a href="#message">Write another</a>
+</div>
+
 <form id="hero__form" action={`/send${actions.sendMessage}`} method="POST">
-  <div class="form-group">
-    <label for="name">What's your name?</label>
-    <input
-      type="text"
-      id="name"
-      name="name"
-      placeholder="Your name"
-      maxlength="100"
-      required
-    />
-  </div>
+  <div id="postcard">
+    <div class="postcard__message form-group">
+      <label for="message">What's your message?</label>
+      <textarea
+        id="message"
+        name="message"
+        placeholder="Your message"
+        maxlength="5000"
+        required
+      ></textarea>
+    </div>
 
-  <div class="form-group">
-    <label for="link">Have a website or social media link?</label>
-    <input
-      type="url"
-      id="link"
-      name="link"
-      placeholder="https://your-website.com"
-      maxlength="500"
-    />
-  </div>
+    <div class="postcard__details">
+      <Postage id="form" date={new Date()} />
 
-  <div class="form-group">
-    <label for="source">How did you land here?</label>
-    <select name="source" id="source">
-      <option value="website">Main website (arash.codes)</option>
-      <option value="blog">Blog (blog.arash.codes)</option>
-      <option value="garden">Digital garden (garden.arash.codes)</option>
-      <option value="social">Word of mouth (e.g. social media, friends)</option>
-      <option value="exploring">Exploring the interwebs!</option>
-      <option value="other">Other</option>
-    </select>
-  </div>
+      <div class="form-group">
+        <label for="name">What's your name?</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Your name"
+          maxlength="100"
+          required
+        />
+      </div>
 
-  <div class="form-group">
-    <label for="message">What's your message?</label>
-    <textarea
-      id="message"
-      name="message"
-      placeholder="Your message"
-      rows="5"
-      maxlength="5000"
-      required></textarea>
+      <div class="form-group">
+        <label for="link">Have a website or social media link?</label>
+        <input
+          type="url"
+          id="link"
+          name="link"
+          placeholder="https://your-website.com"
+          maxlength="500"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="source">How did you land here?</label>
+        <select name="source" id="source">
+          <option value="">Rather not say</option>
+          <option value="website">Main website (arash.codes)</option>
+          <option value="blog">Blog (blog.arash.codes)</option>
+          <option value="garden">Digital garden (garden.arash.codes)</option>
+          <option value="social">
+            Word of mouth (e.g. social media, friends)
+          </option>
+          <option value="exploring">Exploring the interwebs!</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
   </div>
 
   <input type="text" id="potofhoney" name="potofhoney" />
+
+  <img id="hand" src="/favicon.svg" alt="" width="76" height="76" />
 
   <p id="error" tabindex="-1">
     Whoops, something went wrong! Please try sending another message.
   </p>
 
-  <p id="success" tabindex="-1">
-    Thanks for your message! It should appear in the list below shortly after
-    I've had a chance to review it.
-  </p>
-
-  <button type="submit">Up and away!</button>
+  <div class="form__send">
+    <p id="public-notice">
+      Everything on your card, including how you landed here, will be public
+      once I've approved it.
+    </p>
+    <button type="submit" aria-describedby="public-notice">
+      Up and away!
+    </button>
+  </div>
 </form>
 
+<script>
+  import { getOrigin, getPostmarkDate, getStampColor } from "@lib/postage";
+
+  const form = document.querySelector<HTMLFormElement>("#hero__form")!;
+  const postcard = form.querySelector<HTMLElement>("#postcard")!;
+  const postage = form.querySelector<HTMLElement>(".postage")!;
+  const postmark = form.querySelector<SVGElement>(".postmark")!;
+  const hand = form.querySelector<HTMLElement>("#hand")!;
+  const name = form.querySelector<HTMLInputElement>("#name")!;
+  const source = form.querySelector<HTMLSelectElement>("#source")!;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const write = (part: string, text: string) => {
+    for (const element of postage.querySelectorAll(`[data-${part}]`)) {
+      element.textContent = text;
+    }
+  };
+
+  const updatePostage = () => {
+    // The page is cached, so the date it came with can be out of date.
+    const { day, year } = getPostmarkDate(new Date());
+    write("day", day);
+    write("year", year);
+    write("origin", getOrigin(source.value));
+    postage.style.setProperty("--stamp", getStampColor(name.value));
+  };
+
+  name.addEventListener("input", updatePostage);
+  source.addEventListener("change", () => {
+    updatePostage();
+    if (reducedMotion.matches) return;
+    postmark.animate(
+      [
+        { transform: "rotate(-16deg) scale(1.7)", opacity: 0 },
+        { transform: "rotate(-9deg) scale(0.95)", opacity: 1, offset: 0.7 },
+        { transform: "rotate(-9deg)" },
+      ],
+      { duration: 320, easing: "ease-in" },
+    );
+  });
+
+  // Browsers don't say where the caret is, so the text before it is copied into
+  // a hidden element with the same type and width, and measured there.
+  const ruler = document.createElement("div");
+  ruler.setAttribute("aria-hidden", "true");
+  form.append(ruler);
+
+  const getCaret = (field: HTMLInputElement | HTMLTextAreaElement) => {
+    const { font, letterSpacing, lineHeight } = getComputedStyle(field);
+    const multiline = field instanceof HTMLTextAreaElement;
+    // There's no caret position for type="url".
+    const index = field.selectionStart ?? field.value.length;
+
+    Object.assign(ruler.style, {
+      position: "absolute",
+      top: "0",
+      left: "0",
+      visibility: "hidden",
+      font,
+      letterSpacing,
+      width: multiline ? `${field.clientWidth}px` : "max-content",
+      whiteSpace: multiline ? "pre-wrap" : "pre",
+      overflowWrap: "break-word",
+    });
+    const marker = document.createElement("i");
+    marker.textContent = "\u200b";
+    ruler.replaceChildren(field.value.slice(0, index), marker);
+    const line = parseFloat(lineHeight);
+    const caret = {
+      x: marker.offsetLeft - field.scrollLeft,
+      y: multiline
+        ? marker.offsetTop - field.scrollTop
+        : (field.clientHeight - line) / 2,
+      line,
+      atEnd: index === field.value.length,
+    };
+    ruler.replaceChildren();
+    return caret;
+  };
+
+  let strokes = 0;
+  const moveHand = (writing = false) => {
+    const field = document.activeElement;
+    const isTextField =
+      field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement;
+    const caret =
+      isTextField && form.contains(field) ? getCaret(field) : undefined;
+    // The hand would cover the words after it when editing earlier ones.
+    if (!isTextField || !caret?.atEnd) {
+      hand.style.opacity = "0";
+      return;
+    }
+
+    const formBox = form.getBoundingClientRect();
+    const fieldBox = field.getBoundingClientRect();
+    const x = Math.min(caret.x + 5, field.clientWidth - 6);
+    const y = Math.min(caret.y + caret.line * 0.78, field.clientHeight);
+    // The pencil's tip is 15% across the picture and 93% down it.
+    hand.style.left = `${fieldBox.left - formBox.left - form.clientLeft + x - hand.offsetWidth * 0.15}px`;
+    hand.style.top = `${fieldBox.top - formBox.top - form.clientTop + y - hand.offsetHeight * 0.93}px`;
+    hand.style.opacity = "1";
+
+    if (writing && !reducedMotion.matches) {
+      const tilt = strokes++ % 2 ? 53 : 43;
+      hand.animate(
+        [
+          { transform: "rotate(48deg)" },
+          { transform: `translateY(-3px) rotate(${tilt}deg)` },
+          { transform: "rotate(48deg)" },
+        ],
+        130,
+      );
+    }
+  };
+
+  form.addEventListener("input", () => moveHand(true));
+  for (const type of ["focusin", "focusout", "keyup", "click"]) {
+    form.addEventListener(type, () => requestAnimationFrame(() => moveHand()));
+  }
+  form
+    .querySelector("textarea")!
+    .addEventListener("scroll", () => moveHand(), { passive: true });
+  addEventListener("resize", () => moveHand());
+
+  const fly = () => {
+    // Somewhere upwards, but never so flat that it slides off sideways
+    const direction = -(0.1 + Math.random() * 0.8) * Math.PI;
+    const x = Math.cos(direction);
+    const y = Math.sin(direction);
+    // Just far enough to leave the screen by the nearest edge that way
+    const box = postcard.getBoundingClientRect();
+    const distance = Math.min(
+      (x < 0 ? box.right : innerWidth - box.left) / Math.abs(x),
+      box.bottom / -y,
+    );
+    const lean = x < 0 ? -1 : 1;
+
+    hand.style.opacity = "0";
+    return postcard.animate(
+      [
+        { transform: "none" },
+        {
+          transform: `translate(${-16 * x}px, ${-16 * y}px) rotate(${-2 * lean}deg) scale(0.97)`,
+          offset: 0.25,
+          easing: "cubic-bezier(.5, 0, .9, .5)",
+        },
+        {
+          transform: `translate(${distance * x}px, ${distance * y}px) rotate(${16 * lean}deg) scale(0.45)`,
+          visibility: "hidden",
+        },
+      ],
+      { duration: 900, easing: "ease-out", fill: "forwards" },
+    );
+  };
+
+  let flight: Animation | undefined;
+  form.addEventListener("submit", async (event) => {
+    if (flight) {
+      event.preventDefault();
+      return;
+    }
+    if (reducedMotion.matches) return;
+
+    event.preventDefault();
+    flight = fly();
+    // Browsers pause animations in hidden tabs, which would hold the card back.
+    const timer = setTimeout(() => flight?.finish(), 1000);
+    // A cancelled flight, from pressing Back, shouldn't send the card.
+    const landed = await flight.finished.then(
+      () => true,
+      () => false,
+    );
+    clearTimeout(timer);
+    if (landed) form.submit();
+  });
+
+  // Going back can bring this page back exactly as it was left, or with the
+  // fields filled in.
+  addEventListener("pageshow", () => {
+    flight?.cancel();
+    flight = undefined;
+    updatePostage();
+  });
+</script>
+
 <style>
-  #hero__form {
-    margin: 0 -2em;
-    border: 3px solid var(--color-surface);
-    padding: 1em;
-    border-radius: var(--radius);
+  /* Registered as a colour so that the ruled lines can fade between two */
+  @property --postcard-rule {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #3a3a3a;
   }
 
-  #hero__form > *:not(:last-child) {
-    margin-bottom: 1em;
+  #hero__form {
+    --postcard-muted: #b4b4b4;
+
+    position: relative;
+    margin: 0 -2em;
+    max-width: 980px;
+    container-type: inline-size;
+  }
+
+  #postcard {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    border: 3px solid var(--color-surface-strong);
+    border-radius: var(--radius);
+    padding: 1.5em 0;
+    background-color: var(--color-bg);
+  }
+
+  .postcard__message,
+  .postcard__details {
+    min-width: 0;
+    padding: 0 1.5em;
+  }
+
+  .postcard__details {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    border-left: 2px dashed var(--postcard-rule);
+  }
+
+  .postcard__details > :global(.postage) {
+    align-self: flex-end;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    transition: --postcard-rule 0.2s ease-out;
+  }
+
+  label {
+    color: var(--postcard-muted);
+    font-family: var(--mono);
+    font-size: var(--code);
+    transition: color 0.2s ease-out;
+  }
+
+  label::before {
+    content: "% ";
+    content: "% " / "";
+    color: lightgreen;
+  }
+
+  input,
+  textarea,
+  select {
+    box-sizing: border-box;
+    width: 100%;
+    background-color: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--postcard-rule);
+    border-radius: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: inherit;
+    line-height: 34px;
+  }
+
+  input,
+  select {
+    height: 44px;
+  }
+
+  select {
+    font-size: 0.9em;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  option {
+    background-color: var(--color-bg);
+  }
+
+  ::placeholder {
+    color: var(--postcard-muted);
+    opacity: 0.85;
+  }
+
+  #name {
+    color: cyan;
+    font-family: var(--mono);
+    font-size: 0.9em;
+  }
+
+  textarea {
+    flex-grow: 1;
+    min-height: 306px;
+    max-height: 80vh;
+    border: 0;
+    background: repeating-linear-gradient(
+        transparent 0 32px,
+        var(--postcard-rule) 32px 34px
+      )
+      local;
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  /* The lines being written on light up, in place of an outline. High-contrast
+     modes ignore those colours, but make a transparent outline visible. */
+  :is(input, select, textarea):focus-visible {
+    outline: 2px solid transparent;
+  }
+
+  .form-group:focus-within {
+    --postcard-rule: #fff;
+  }
+
+  .postcard__message:focus-within {
+    --postcard-rule: #8c8c8c;
+  }
+
+  .form-group:focus-within > label {
+    color: var(--color-text);
   }
 
   #potofhoney {
     display: none;
+  }
+
+  #hand {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    opacity: 0;
+    transform: rotate(48deg);
+    transform-origin: 15% 93%;
+    transition:
+      opacity 0.2s,
+      left 0.09s ease-out,
+      top 0.09s ease-out;
+    pointer-events: none;
+  }
+
+  .form__send {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1em;
+    margin-top: 1.25em;
+  }
+
+  #public-notice {
+    margin: 0;
+    max-width: 30em;
+    color: var(--postcard-muted);
+    font-size: 0.8em;
   }
 
   #error,
@@ -89,11 +451,13 @@ import { actions } from "astro:actions";
 
   /* Only the notice named in the URL's fragment is shown after submitting. */
   #error:not(:target),
-  #success:not(:target) {
+  #success:not(:target),
+  #success:target + #hero__form {
     display: none;
   }
 
   #error {
+    margin: 1em 0 0;
     border: 1px solid var(--color-danger);
     background-color: #ef44440a;
   }
@@ -103,65 +467,64 @@ import { actions } from "astro:actions";
     background-color: #22c55e0a;
   }
 
-  fieldset {
-    border: 3px solid var(--color-surface);
-    border-radius: var(--radius-sm);
-    min-width: 0; /* A workaround to a weird overflow issue specifically with fieldsets */
-  }
-
-  legend {
-    padding: 0 0.5em;
-  }
-
-  input,
-  textarea,
-  select {
-    background-color: transparent;
-    border: 1px solid var(--color-surface);
-    border-radius: var(--radius-sm);
-    padding: 0.5em;
-    color: var(--color-text);
-    transition: border 0.2s ease-in-out;
-    font-size: inherit;
-  }
-
-  input:hover,
-  textarea:hover,
-  select:hover {
-    border: 1px solid #333;
-  }
-
-  input:focus,
-  textarea:focus,
-  select:focus {
-    outline: none;
-    border: 1px solid #333;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5em;
+  #success > p {
+    margin: 0 0 1em;
   }
 
   button {
+    flex: none;
+    min-height: 48px;
     background: transparent;
     font-size: unset;
     cursor: pointer;
     padding: 0.25em 0.75em;
-    border: 3px solid var(--color-surface);
+    border: 3px solid var(--color-surface-strong);
     border-radius: 0.3em;
     transition: background-color 0.2s ease-out;
   }
 
   button:hover {
-    background-color: #0f0f0f;
+    background-color: var(--color-surface);
   }
 
-  @media screen and (min-width: 768px) {
-    #hero__form {
-      margin: 0 -2em;
-      padding: 2em;
+  @container (max-width: 640px) {
+    #postcard {
+      grid-template-columns: 1fr;
+      gap: 1.25em;
+      padding: 1em 0;
+    }
+
+    .postcard__message,
+    .postcard__details {
+      padding: 0 1em;
+    }
+
+    .postcard__details {
+      order: -1;
+      border: 0;
+    }
+
+    textarea {
+      min-height: 170px;
+    }
+
+    #hand {
+      width: 58px;
+      height: 58px;
+    }
+
+    .form__send {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hand,
+    .form-group,
+    label,
+    button {
+      transition: none;
     }
   }
 </style>
