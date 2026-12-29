@@ -86,8 +86,7 @@ const isWebLink = /^https?:\/\//i.test(message.link ?? "");
   .message__person > a {
     display: inline-block;
     margin-top: 0.5em;
-    font-family: var(--mono);
-    font-size: var(--code);
+    font-size: calc(0.6 * var(--body));
   }
 
   .message__content {

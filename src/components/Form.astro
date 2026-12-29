@@ -207,6 +207,37 @@ import { actions } from "astro:actions";
     .addEventListener("scroll", () => moveHand(), { passive: true });
   addEventListener("resize", () => moveHand());
 
+  const fly = () => {
+    // Somewhere upwards, but never so flat that it slides off sideways
+    const direction = -(0.1 + Math.random() * 0.8) * Math.PI;
+    const x = Math.cos(direction);
+    const y = Math.sin(direction);
+    // Just far enough to leave the screen by the nearest edge that way
+    const box = postcard.getBoundingClientRect();
+    const distance = Math.min(
+      (x < 0 ? box.right : innerWidth - box.left) / Math.abs(x),
+      box.bottom / -y,
+    );
+    const lean = x < 0 ? -1 : 1;
+
+    hand.style.opacity = "0";
+    return postcard.animate(
+      [
+        { transform: "none" },
+        {
+          transform: `translate(${-16 * x}px, ${-16 * y}px) rotate(${-2 * lean}deg) scale(0.97)`,
+          offset: 0.25,
+          easing: "cubic-bezier(.5, 0, .9, .5)",
+        },
+        {
+          transform: `translate(${distance * x}px, ${distance * y}px) rotate(${16 * lean}deg) scale(0.45)`,
+          visibility: "hidden",
+        },
+      ],
+      { duration: 900, easing: "ease-out", fill: "forwards" },
+    );
+  };
+
   let flight: Animation | undefined;
   form.addEventListener("submit", async (event) => {
     if (flight) {
@@ -216,22 +247,7 @@ import { actions } from "astro:actions";
     if (reducedMotion.matches) return;
 
     event.preventDefault();
-    hand.style.opacity = "0";
-    flight = postcard.animate(
-      [
-        { transform: "none" },
-        {
-          transform: "translateY(16px) rotate(-2deg) scale(0.97)",
-          offset: 0.25,
-          easing: "cubic-bezier(.5, 0, .9, .5)",
-        },
-        {
-          transform: "translate(30vw, -110vh) rotate(16deg) scale(0.45)",
-          visibility: "hidden",
-        },
-      ],
-      { duration: 900, easing: "ease-out", fill: "forwards" },
-    );
+    flight = fly();
     // A cancelled flight, from pressing Back, shouldn't send the card.
     const landed = await flight.finished.then(
       () => true,
@@ -250,10 +266,15 @@ import { actions } from "astro:actions";
 </script>
 
 <style>
+  /* Registered as a colour so that the ruled lines can fade between two */
+  @property --postcard-rule {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #3a3a3a;
+  }
+
   #hero__form {
     --postcard-muted: #b4b4b4;
-    --postcard-rule: #3a3a3a;
-    --postcard-focus: #ff7dff;
 
     position: relative;
     margin: 0 -2em;
@@ -291,12 +312,14 @@ import { actions } from "astro:actions";
     display: flex;
     flex-direction: column;
     gap: 0.25em;
+    transition: --postcard-rule 0.2s ease-out;
   }
 
   label {
     color: var(--postcard-muted);
     font-family: var(--mono);
     font-size: var(--code);
+    transition: color 0.2s ease-out;
   }
 
   label::before {
@@ -360,17 +383,22 @@ import { actions } from "astro:actions";
     field-sizing: content;
   }
 
-  input:focus-visible,
-  select:focus-visible {
-    outline: none;
-    border-color: var(--postcard-focus);
-    box-shadow: 0 2px 0 var(--postcard-focus);
+  /* The lines being written on light up, in place of an outline. High-contrast
+     modes ignore those colours, but make a transparent outline visible. */
+  :is(input, select, textarea):focus-visible {
+    outline: 2px solid transparent;
   }
 
-  textarea:focus-visible {
-    outline: 2px solid var(--postcard-focus);
-    outline-offset: 6px;
-    border-radius: 2px;
+  .form-group:focus-within {
+    --postcard-rule: #fff;
+  }
+
+  .postcard__message:focus-within {
+    --postcard-rule: #8c8c8c;
+  }
+
+  .form-group:focus-within > label {
+    color: var(--color-text);
   }
 
   #potofhoney {
@@ -487,6 +515,8 @@ import { actions } from "astro:actions";
 
   @media (prefers-reduced-motion: reduce) {
     #hand,
+    .form-group,
+    label,
     button {
       transition: none;
     }
