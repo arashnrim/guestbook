@@ -10,3 +10,9 @@ export const prerender = false;
   <Hero />
   <Messages />
 </BaseLayout>
+
+<script>
+  import { entrances, observeEntrances } from "@arashnrim/design/motion";
+
+  observeEntrances({ ".message": entrances.card });
+</script>
