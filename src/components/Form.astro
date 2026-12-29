@@ -253,7 +253,7 @@ import { actions } from "astro:actions";
     flight = fly();
     // Browsers pause animations in hidden tabs, which would hold the card back.
     const timer = setTimeout(() => flight?.finish(), 1000);
-    // A canceled flight, from pressing Back, shouldn't send the card.
+    // A cancelled flight, from pressing Back, shouldn't send the card.
     const landed = await flight.finished.then(
       () => true,
       () => false,
@@ -272,7 +272,7 @@ import { actions } from "astro:actions";
 </script>
 
 <style>
-  /* Registered as a color so that the ruled lines can fade between two */
+  /* Registered as a colour so that the ruled lines can fade between two */
   @property --postcard-rule {
     syntax: "<color>";
     inherits: true;
@@ -390,7 +390,7 @@ import { actions } from "astro:actions";
   }
 
   /* The lines being written on light up, in place of an outline. High-contrast
-     modes ignore those colors, but make a transparent outline visible. */
+     modes ignore those colours, but make a transparent outline visible. */
   :is(input, select, textarea):focus-visible {
     outline: 2px solid transparent;
   }
