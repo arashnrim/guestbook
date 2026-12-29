@@ -1,5 +1,8 @@
 ---
+import Doodle from "@components/Doodle.astro";
+import DoodleTools from "@components/DoodleTools.astro";
 import Postage from "@components/Postage.astro";
+import { createDoodle } from "@lib/doodle";
 import { actions } from "astro:actions";
 ---
 
@@ -12,60 +15,67 @@ import { actions } from "astro:actions";
 </div>
 
 <form id="hero__form" action={`/send${actions.sendMessage}`} method="POST">
-  <div id="postcard">
-    <div class="postcard__message form-group">
-      <label for="message">What's your message?</label>
-      <textarea
-        id="message"
-        name="message"
-        placeholder="Your message"
-        maxlength="5000"
-        required
-      ></textarea>
-    </div>
-
-    <div class="postcard__details">
-      <Postage id="form" date={new Date()} />
-
-      <div class="form-group">
-        <label for="name">What's your name?</label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          placeholder="Your name"
-          maxlength="100"
+  <div id="postcard" class="card">
+    <div class="postcard__front">
+      <div class="postcard__message form-group">
+        <label for="message">What's your message?</label>
+        <textarea
+          id="message"
+          name="message"
+          placeholder="Your message"
+          maxlength="5000"
           required
-        />
+        ></textarea>
       </div>
 
-      <div class="form-group">
-        <label for="link">Have a website or social media link?</label>
-        <input
-          type="url"
-          id="link"
-          name="link"
-          placeholder="https://your-website.com"
-          maxlength="500"
-        />
-      </div>
+      <div class="postcard__details">
+        <Postage id="form" date={new Date()} />
 
-      <div class="form-group">
-        <label for="source">How did you land here?</label>
-        <select name="source" id="source">
-          <option value="">Rather not say</option>
-          <option value="website">Main website (arash.codes)</option>
-          <option value="blog">Blog (blog.arash.codes)</option>
-          <option value="garden">Digital garden (garden.arash.codes)</option>
-          <option value="social">
-            Word of mouth (e.g. social media, friends)
-          </option>
-          <option value="exploring">Exploring the interwebs!</option>
-          <option value="other">Other</option>
-        </select>
+        <div class="form-group">
+          <label for="name">What's your name?</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Your name"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="link">Have a website or social media link?</label>
+          <input
+            type="url"
+            id="link"
+            name="link"
+            placeholder="https://your-website.com"
+            maxlength="500"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="source">How did you land here?</label>
+          <select name="source" id="source">
+            <option value="">Rather not say</option>
+            <option value="website">Main website (arash.codes)</option>
+            <option value="blog">Blog (blog.arash.codes)</option>
+            <option value="garden">Digital garden (garden.arash.codes)</option>
+            <option value="social">
+              Word of mouth (e.g. social media, friends)
+            </option>
+            <option value="exploring">Exploring the interwebs!</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
       </div>
     </div>
+
+    <Doodle doodle={createDoodle()} label="Your doodle" />
   </div>
+  <button type="button" id="flip" class="flip" hidden>Flip card</button>
+  <DoodleTools />
+  <input type="hidden" id="doodle" name="doodle" disabled />
 
   <input type="text" id="potofhoney" name="potofhoney" />
 
@@ -87,6 +97,8 @@ import { actions } from "astro:actions";
 </form>
 
 <script>
+  import { setUpEasel } from "@lib/easel";
+  import { flip, isFlipped } from "@lib/flip";
   import { getOrigin, getPostmarkDate, getStampColor } from "@lib/postage";
 
   const form = document.querySelector<HTMLFormElement>("#hero__form")!;
@@ -113,7 +125,64 @@ import { actions } from "astro:actions";
     postage.style.setProperty("--stamp", getStampColor(name.value));
   };
 
-  name.addEventListener("input", updatePostage);
+  const sheet = postcard.querySelector<HTMLElement>(".doodle")!;
+  const tools = form.querySelector<HTMLElement>("#tools")!;
+  const flipButton = form.querySelector<HTMLElement>("#flip")!;
+  const easel = setUpEasel({
+    sheet,
+    tools,
+    field: form.querySelector<HTMLInputElement>("#doodle")!,
+  });
+
+  const updateSender = () => {
+    sheet.querySelector("[data-from]")!.textContent = name.value || "you";
+  };
+
+  const turnOver = async () => {
+    easel.release();
+    hand.style.opacity = "0";
+    const turned = flip(postcard);
+    tools.hidden = isFlipped(postcard);
+    await turned;
+    tools.hidden = !isFlipped(postcard);
+  };
+  flipButton.hidden = false;
+  flipButton.addEventListener("click", turnOver);
+
+  addEventListener("keydown", (event) => {
+    if (!(event.metaKey || event.ctrlKey) || event.shiftKey) return;
+    if (event.key.toLowerCase() !== "z" || !isFlipped(postcard)) return;
+    event.preventDefault();
+    easel.undo();
+  });
+
+  // The writing side is taller than a doodle on phones, or with a long message.
+  new ResizeObserver(() => {
+    const spare = sheet.clientHeight - sheet.querySelector("svg")!.clientHeight;
+    sheet.toggleAttribute("data-roomy", spare > 16);
+  }).observe(sheet);
+
+  // The hand holds the pencil for anyone drawing with a mouse.
+  sheet.addEventListener("pointermove", (event) => {
+    const onPaper = (event.target as Element).closest("svg");
+    if (event.pointerType !== "mouse" || !onPaper) {
+      hand.style.opacity = "0";
+      return;
+    }
+    const formBox = form.getBoundingClientRect();
+    hand.style.transitionProperty = "opacity";
+    hand.style.left = `${event.clientX - formBox.left - hand.offsetWidth * 0.15}px`;
+    hand.style.top = `${event.clientY - formBox.top - hand.offsetHeight * 0.93}px`;
+    hand.style.opacity = "1";
+  });
+  sheet.addEventListener("pointerleave", () => {
+    hand.style.opacity = "0";
+  });
+
+  name.addEventListener("input", () => {
+    updatePostage();
+    updateSender();
+  });
   source.addEventListener("change", () => {
     updatePostage();
     if (reducedMotion.matches) return;
@@ -169,6 +238,7 @@ import { actions } from "astro:actions";
   let strokes = 0;
   const moveHand = (writing = false) => {
     const field = document.activeElement;
+    hand.style.transitionProperty = "";
     const isTextField =
       field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement;
     const caret =
@@ -242,6 +312,16 @@ import { actions } from "astro:actions";
   };
 
   let flight: Animation | undefined;
+  // Browsers can't point out a missing field on the side that's hidden.
+  form
+    .querySelector('[type="submit"]')!
+    .addEventListener("click", async (event) => {
+      if (!isFlipped(postcard) || form.checkValidity()) return;
+      event.preventDefault();
+      await turnOver();
+      form.reportValidity();
+    });
+
   form.addEventListener("submit", async (event) => {
     if (flight) {
       event.preventDefault();
@@ -268,6 +348,7 @@ import { actions } from "astro:actions";
     flight?.cancel();
     flight = undefined;
     updatePostage();
+    updateSender();
   });
 </script>
 
@@ -284,17 +365,27 @@ import { actions } from "astro:actions";
 
     position: relative;
     margin: 0 -2em;
-    max-width: 980px;
+    max-width: 800px;
     container-type: inline-size;
   }
 
-  #postcard {
+  .postcard__front {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
     border: 3px solid var(--color-surface-strong);
     border-radius: var(--radius);
     padding: 1.5em 0;
     background-color: var(--color-bg);
+  }
+
+  #postcard :global(.doodle svg) {
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  #postcard :global(.doodle[data-roomy] svg) {
+    outline: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+    outline-offset: -2px;
   }
 
   .postcard__message,
@@ -471,24 +562,12 @@ import { actions } from "astro:actions";
     margin: 0 0 1em;
   }
 
-  button {
+  .form__send > button {
     flex: none;
-    min-height: 48px;
-    background: transparent;
-    font-size: unset;
-    cursor: pointer;
-    padding: 0.25em 0.75em;
-    border: 3px solid var(--color-surface-strong);
-    border-radius: 0.3em;
-    transition: background-color 0.2s ease-out;
-  }
-
-  button:hover {
-    background-color: var(--color-surface);
   }
 
   @container (max-width: 640px) {
-    #postcard {
+    .postcard__front {
       grid-template-columns: 1fr;
       gap: 1.25em;
       padding: 1em 0;
@@ -522,8 +601,7 @@ import { actions } from "astro:actions";
   @media (prefers-reduced-motion: reduce) {
     #hand,
     .form-group,
-    label,
-    button {
+    label {
       transition: none;
     }
   }

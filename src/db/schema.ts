@@ -10,6 +10,7 @@ export const messagesTable = sqliteTable("messages", {
   date: text().default(sql`(CURRENT_TIMESTAMP)`),
   approved: int({ mode: "boolean" }).default(false),
   response: text(),
+  doodle: text(),
 });
 
 export interface Message {
@@ -21,4 +22,6 @@ export interface Message {
   date: string;
   approved: boolean;
   response?: string;
+  /** JSON, to be read with `parseDoodle` */
+  doodle?: string;
 }

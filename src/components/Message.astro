@@ -1,12 +1,15 @@
 ---
+import Doodle from "@components/Doodle.astro";
 import Postage from "@components/Postage.astro";
 import type { Message } from "@db/schema";
+import { parseDoodle } from "@lib/doodle";
 
 interface Props {
   message: Message;
 }
 
 const { message } = Astro.props;
+const doodle = parseDoodle(message.doodle);
 // Links with other schemes, such as javascript:, can run code when clicked.
 const isWebLink = /^https?:\/\//i.test(message.link ?? "");
 
@@ -18,39 +21,64 @@ const random = hash / 2 ** 31 - 1;
 const tilt = (random < 0 ? -0.5 : 0.5) + random / 2;
 ---
 
-<div class="message" style={`--tilt: ${tilt.toFixed(2)}`}>
-  <div class="message__info">
-    <div class="message__person">
-      <h2>{message.name}</h2>
+<article class="message" style={`--tilt: ${tilt.toFixed(2)}`}>
+  <div class="card">
+    <div class="message__front">
+      <div class="message__info">
+        <div class="message__person">
+          <h2>{message.name}</h2>
+          {
+            isWebLink && (
+              <a href={message.link} target="_blank" rel="noopener noreferrer">
+                Visit website
+              </a>
+            )
+          }
+        </div>
+        <Postage
+          id={message.id}
+          name={message.name}
+          date={new Date(message.date)}
+          source={message.source}
+        />
+      </div>
+      <p class="message__content">{message.message}</p>
       {
-        isWebLink && (
-          <a href={message.link} target="_blank" rel="noopener noreferrer">
-            Visit website
-          </a>
+        message.response && (
+          <div class="message__response">
+            <h3>Arash's reply</h3>
+            <p>{message.response}</p>
+          </div>
         )
       }
     </div>
-    <Postage
-      id={message.id}
-      name={message.name}
-      date={new Date(message.date)}
-      source={message.source}
-    />
+    {
+      doodle && (
+        <Doodle
+          doodle={doodle}
+          name={message.name}
+          label={`A doodle by ${message.name}`}
+        />
+      )
+    }
   </div>
-  <p class="message__content">{message.message}</p>
   {
-    message.response && (
-      <div class="message__response">
-        <h3>Arash's reply</h3>
-        <p>{message.response}</p>
-      </div>
+    doodle && (
+      <button type="button" class="flip" hidden>
+        Flip card
+        <span class="visually-hidden">from {message.name}</span>
+      </button>
     )
   }
-</div>
+</article>
 
 <style>
   .message {
     min-width: 0;
+    transform: rotate(calc(var(--tilt) * 0.6deg));
+  }
+
+  .message__front {
     box-sizing: border-box;
     padding: 1.25em;
     background-color: var(--color-bg);
@@ -58,7 +86,6 @@ const tilt = (random < 0 ? -0.5 : 0.5) + random / 2;
     border-radius: var(--radius);
     overflow-wrap: anywhere;
     container-type: inline-size;
-    transform: rotate(calc(var(--tilt) * 0.6deg));
   }
 
   /* The outer columns fan outwards. The breakpoints match Messages.astro. */

@@ -16,6 +16,7 @@
     "@arashnrim/design": "github:arashnrim/design#v0.5.0",
     "@astrojs/vercel": "11.0.22",
     "@libsql/client": "^0.17.4",
+    "@takumi-rs/core": "^2.24.2",
     "astro": "7.4.9",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.4"
