@@ -1,0 +1,105 @@
+---
+import {
+  getPath,
+  GRID_HEIGHT,
+  GRID_WIDTH,
+  PAPERS,
+  STROKE_WIDTHS,
+  type Doodle,
+} from "@lib/doodle";
+
+interface Props {
+  doodle: Doodle;
+  label: string;
+  name?: string;
+}
+
+const { doodle, label, name = "you" } = Astro.props;
+const paper = PAPERS[doodle.paper];
+---
+
+<div
+  class="doodle"
+  data-lettering={doodle.lettering}
+  style={{
+    "--paper": paper.color,
+    "--ink": paper.ink,
+    "--grain": `var(--grain-${paper.grain})`,
+  }}
+>
+  <svg
+    viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
+    role="img"
+    aria-label={label}
+  >
+    {
+      doodle.strokes.map((stroke) => (
+        <path
+          d={getPath(stroke)}
+          stroke={paper.pens[stroke[0]].color}
+          stroke-width={STROKE_WIDTHS[stroke[1]]}
+        />
+      ))
+    }
+  </svg>
+  <p class="doodle__address">
+    <span>To: Arash</span>
+    <span>From: <span data-from>{name}</span></span>
+  </p>
+</div>
+
+<style>
+  .doodle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--grain), var(--paper);
+    box-shadow:
+      inset 0 0 0 1px #ffffff1c,
+      inset 0 -2px #0003;
+    container-type: inline-size;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 7 / 5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .doodle__address {
+    position: absolute;
+    max-width: 62%;
+    margin: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .doodle__address,
+  .doodle__address span {
+    color: var(--ink);
+    font-size: clamp(15px, 4.4cqi, 32px);
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    /* An outline in the paper's colour keeps the words clear of any strokes. */
+    -webkit-text-stroke: 0.32em var(--paper);
+    paint-order: stroke fill;
+  }
+
+  .doodle__address > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .doodle[data-lettering="mono"] span {
+    font-family: var(--mono);
+    font-size: clamp(14px, 4cqi, 29px);
+  }
+</style>

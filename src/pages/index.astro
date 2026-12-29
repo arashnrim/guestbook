@@ -12,7 +12,28 @@ export const prerender = false;
 </BaseLayout>
 
 <script>
+  import { flip, isFlipped } from "@lib/flip";
   import { entrances, observeEntrances } from "@arashnrim/design/motion";
 
   observeEntrances({ ".message": entrances.card });
+
+  for (const button of document.querySelectorAll<HTMLElement>(
+    ".message > .flip",
+  )) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const card = button.previousElementSibling!;
+      await flip(card);
+      if (!isFlipped(card)) return;
+
+      // A long message makes a card so tall that its doodle can be off screen.
+      const { top, bottom } = card
+        .querySelector(".doodle svg")!
+        .getBoundingClientRect();
+      if (top >= 0 && bottom <= innerHeight) return;
+      card
+        .querySelector(".doodle svg")!
+        .scrollIntoView({ block: "center" });
+    });
+  }
 </script>

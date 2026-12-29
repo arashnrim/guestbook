@@ -1,4 +1,63 @@
 <style is:global>
+  :root {
+    /* The same corners on every button, whatever its text size */
+    --button-radius: calc(0.3 * var(--body));
+    --grain-light: url("/grain-light.svg");
+    --grain-dark: url("/grain-dark.svg");
+  }
+
+  button {
+    min-height: 48px;
+    border: 3px solid var(--color-surface-strong);
+    border-radius: var(--button-radius);
+    padding: 0.25em 0.75em;
+    background: transparent;
+    font-size: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease-out;
+  }
+
+  button:hover {
+    background-color: var(--color-surface);
+  }
+
+  /* Both sides share a grid cell, so they're always the same size. */
+  .card {
+    display: grid;
+  }
+
+  .card > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .card:not([data-flipped]) > :nth-child(2),
+  .card[data-flipped] > :first-child {
+    visibility: hidden;
+  }
+
+  .flip:not([hidden]) {
+    display: block;
+    margin: 0.5em 0 0 auto;
+    background-color: var(--color-bg);
+    font-size: var(--code);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+  }
+
   .container {
     border-top: 1px solid var(--color-surface);
   }
