@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@arashnrim/design':
-        specifier: github:arashnrim/design#v0.5.0
-        version: https://codeload.github.com/arashnrim/design/tar.gz/7f239be3a98034485b2dbb158be24e59970e3f59(@takumi-rs/core@2.24.2)(astro@7.4.9(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
+        specifier: github:arashnrim/design#3f5c9ce94b05ccf672f8bbbbc5d552aec378fac6
+        version: https://codeload.github.com/arashnrim/design/tar.gz/3f5c9ce94b05ccf672f8bbbbc5d552aec378fac6(@takumi-rs/core@2.24.2)(astro@7.4.9(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
       '@astrojs/vercel':
         specifier: 11.0.22
         version: 11.0.22(astro@7.4.9(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.4)
@@ -219,8 +219,8 @@ importers:
 
 packages:
 
-  '@arashnrim/design@https://codeload.github.com/arashnrim/design/tar.gz/7f239be3a98034485b2dbb158be24e59970e3f59':
-    resolution: {gitHosted: true, integrity: sha512-j3kJJDWwKTw3jfgmEvjyLVGBppMEdmjhkAB+Ov4sE6U9zUuqwmaidC9BzLsYlbSU5Z4eeh2h8A/cfKsk4SGcRg==, tarball: https://codeload.github.com/arashnrim/design/tar.gz/7f239be3a98034485b2dbb158be24e59970e3f59}
+  '@arashnrim/design@https://codeload.github.com/arashnrim/design/tar.gz/3f5c9ce94b05ccf672f8bbbbc5d552aec378fac6':
+    resolution: {gitHosted: true, integrity: sha512-wt2JcwOutyWKlOZ3c+a/JZltS2ZeG7AvTnc/s6hkCcWp9NVHR713SLTKJxVgywTl5OqRtr5fLw9PapDIk4RMnQ==, tarball: https://codeload.github.com/arashnrim/design/tar.gz/3f5c9ce94b05ccf672f8bbbbc5d552aec378fac6}
     version: 0.5.0
     hasBin: true
     peerDependencies:
@@ -2667,7 +2667,7 @@ packages:
 
 snapshots:
 
-  '@arashnrim/design@https://codeload.github.com/arashnrim/design/tar.gz/7f239be3a98034485b2dbb158be24e59970e3f59(@takumi-rs/core@2.24.2)(astro@7.4.9(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))':
+  '@arashnrim/design@https://codeload.github.com/arashnrim/design/tar.gz/3f5c9ce94b05ccf672f8bbbbc5d552aec378fac6(@takumi-rs/core@2.24.2)(astro@7.4.9(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
       astro: 7.4.9(@types/node@26.6.12)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
     optionalDependencies:

@@ -29,9 +29,9 @@ const tilt = (random < 0 ? -0.5 : 0.5) + random / 2;
           <h2>{message.name}</h2>
           {
             isWebLink && (
-              <a href={message.link} target="_blank" rel="noopener noreferrer">
-                Visit website
-              </a>
+              <a href={message.link} rel="noopener ugc nofollow">
+                Visit website</a
+              >
             )
           }
         </div>
