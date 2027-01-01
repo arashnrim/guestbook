@@ -11,7 +11,7 @@ import { actions } from "astro:actions";
     Thanks for your message! It should appear in the list below shortly after
     I've had a chance to review it.
   </p>
-  <a href="#message">Write another</a>
+  <a class="button" href="#message">Write another</a>
 </div>
 
 <form id="hero__form" action={`/send${actions.sendMessage}`} method="POST">
@@ -74,7 +74,7 @@ import { actions } from "astro:actions";
     <Doodle doodle={createDoodle()} label="Your doodle" />
   </div>
 
-  <button type="button" id="flip" class="flip" hidden>
+  <button type="button" id="flip" class="button flip" hidden>
     Flip card
   </button>
 
@@ -94,7 +94,7 @@ import { actions } from "astro:actions";
       Don't include private info here: everything on this card will be public
       once approved!
     </p>
-    <button type="submit" aria-describedby="public-notice">
+    <button type="submit" class="button" aria-describedby="public-notice">
       Up and away!
     </button>
   </div>

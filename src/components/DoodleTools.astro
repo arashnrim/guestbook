@@ -68,6 +68,7 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     {Object.entries(letterings).map(([value, name]) => (
       <button
         type="button"
+        class="button"
         data-lettering={value}
         aria-pressed={value === lettering ? "true" : "false"}
         style={{ fontFamily: `var(--${value})` }}
@@ -82,6 +83,7 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     {readyMade.map((name) => (
       <button
         type="button"
+        class="button"
         data-ready-made={name}
         aria-label={`Add a ${name}`}
         title={name}
@@ -96,10 +98,10 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
   </fieldset>
 
   <div class="tools__edit">
-    <button type="button" id="undo" disabled>
+    <button type="button" class="button" id="undo" disabled>
       Undo
     </button>
-    <button type="button" id="start-over" disabled>
+    <button type="button" class="button" id="start-over" disabled>
       Start over
     </button>
   </div>
@@ -107,6 +109,7 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
   <div class="tools__status">
     <button
       type="button"
+      class="button"
       data-resize="smaller"
       aria-label="Make doodle smaller"
       hidden
@@ -115,13 +118,20 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     </button>
     <button
       type="button"
+      class="button"
       data-resize="bigger"
       aria-label="Make doodle bigger"
       hidden
     >
       +
     </button>
-    <button type="button" id="delete" aria-label="Delete doodle" hidden>
+    <button
+      type="button"
+      class="button"
+      id="delete"
+      aria-label="Delete doodle"
+      hidden
+    >
       Delete
     </button>
     <p id="doodle-status" role="status"></p>
@@ -232,10 +242,6 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     box-shadow: inset 0 0 0 2px var(--color-text);
   }
 
-  button[aria-pressed="true"] {
-    border-color: var(--color-text);
-  }
-
   .tool:has(:focus-visible) {
     outline: 3px dashed cyan;
     outline-offset: 3px;
@@ -250,10 +256,6 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     .tool:has(:checked) {
       outline: 3px solid Highlight;
     }
-
-    button[aria-pressed="true"] {
-      border-color: Highlight;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -261,12 +263,6 @@ const readyMade = Object.keys(READY_MADE) as ReadyMade[];
     .tool > i {
       transition: none;
     }
-  }
-
-  button:disabled {
-    opacity: 0.45;
-    background: none;
-    cursor: default;
   }
 
   #ready-made > [data-ready-made] {
