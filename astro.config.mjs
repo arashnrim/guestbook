@@ -12,6 +12,7 @@ const { VERCEL_BYPASS_TOKEN } = loadEnv(
 import vercel from "@astrojs/vercel";
 
 export default defineConfig({
+  site: "https://guestbook.arash.codes",
   compressHTML: true,
   integrations: [design()],
   adapter: vercel({

@@ -1,5 +1,21 @@
 ---
 const { title } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const isHome = canonical.pathname === "/";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Arash's Guestbook",
+  alternateName: "guestbook.arash.codes",
+  url: "https://guestbook.arash.codes/",
+  publisher: {
+    "@type": "Person",
+    "@id": "https://arash.codes/#arash",
+    name: "Arash Nur Iman",
+    url: "https://arash.codes/",
+  },
+};
 ---
 
 <title>{title ? `${title} | Arash's Guestbook` : "Arash's Guestbook"}</title>
@@ -7,6 +23,7 @@ const { title } = Astro.props;
   name="description"
   content="Leave a message on Arash's guestbook, and drop a link to what you've made on your corner of the internet!"
 />
+<link rel="canonical" href={canonical} />
 
 <meta
   property="og:title"
@@ -27,7 +44,7 @@ const { title } = Astro.props;
 />
 <meta property="og:locale" content="en_SG" />
 <meta property="og:site_name" content="Arash's Guestbook" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonical} />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:site" content="@arashnrim" />
@@ -39,3 +56,11 @@ const { title } = Astro.props;
   name="twitter:title"
   content={title ? `${title} | Arash's Guestbook` : "Arash's Guestbook"}
 />
+
+{isHome && (
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+    is:inline
+  />
+)}
