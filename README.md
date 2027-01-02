@@ -1,3 +1,5 @@
+![A writing hand next to my guestbook's postcard form](docs/banner.png)
+
 # guestbook
 
 Welcome to the repository for my guestbook! This guestbook will be a place for internet visitors to say hi and make their presence known as they come across my website(s) on the internet.
